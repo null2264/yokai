@@ -199,8 +199,10 @@ class MangaDetailsPresenter(
         val controller = view ?: return
 
         presenterScope.launchIO {
-            currentManga.collect {
-                syncData()
+            currentManga.collect { current ->
+                if (current == null) return@collect
+                manga = current  // FIXME: Remove later
+                current.syncData()
                 setCurrentExcludedScanlators(getExcludedScanlators.await(mangaId))
             }
         }
@@ -284,7 +286,6 @@ class MangaDetailsPresenter(
 
     fun setCurrentManga(manga: Manga?) {
         currentMangaInternal.update { manga }
-        this.manga = manga!!
     }
 
     suspend fun setCurrentExcludedScanlators(scanlators: Set<String>) {
@@ -292,9 +293,12 @@ class MangaDetailsPresenter(
         asyncUpdateMangaAndChapters(true)
     }
 
-    // TODO: Use flow to "sync" data instead
     fun syncData() {
-        chapterSort = ChapterSort(manga, chapterFilter, preferences)
+        setCurrentManga(manga)
+    }
+
+    private fun Manga.syncData() {
+        chapterSort = ChapterSort(this, chapterFilter, preferences)
         headerItem.apply {
             isTablet = view?.isTablet == true
             isLocked = isLockedFromSearch
