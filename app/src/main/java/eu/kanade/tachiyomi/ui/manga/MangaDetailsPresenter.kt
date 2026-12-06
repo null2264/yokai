@@ -79,12 +79,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -133,10 +136,13 @@ class MangaDetailsPresenter(
 
     private val networkPreferences: NetworkPreferences by injectLazy()
 
-//    private val currentMangaInternal: MutableStateFlow<Manga?> = MutableStateFlow(null)
-//    val currentManga get() = currentMangaInternal.asStateFlow()
+    private val currentMangaInternal: MutableStateFlow<Manga?> = MutableStateFlow(null)
+    val currentManga get() = currentMangaInternal.asStateFlow()
 
+    // FIXME: Migrate to using currentManga
+    @Deprecated("Use currentManga instead")
     lateinit var manga: Manga
+        private set
     var excludedScanlators: Set<String> = setOf()
     fun isMangaLateInitInitialized() = ::manga.isInitialized
 
@@ -194,8 +200,8 @@ class MangaDetailsPresenter(
 
         isLockedFromSearch = controller.shouldLockIfNeeded && SecureActivityDelegate.shouldBeLocked()
         if (!::manga.isInitialized) runBlocking {
+            refreshMangaFromDb()  // NOTE: Important that this is called first so this.manga is populated
             setCurrentExcludedScanlators(getExcludedScanlators.await(mangaId))
-            refreshMangaFromDb()
         }
         syncData()
 
@@ -272,7 +278,7 @@ class MangaDetailsPresenter(
     }
 
     fun setCurrentManga(manga: Manga?) {
-//        currentMangaInternal.update { manga }
+        currentMangaInternal.update { manga }
         this.manga = manga!!
     }
 
