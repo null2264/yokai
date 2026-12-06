@@ -198,12 +198,17 @@ class MangaDetailsPresenter(
     override fun onCreate() {
         val controller = view ?: return
 
+        presenterScope.launchIO {
+            currentManga.collect {
+                syncData()
+                setCurrentExcludedScanlators(getExcludedScanlators.await(mangaId))
+            }
+        }
+
         isLockedFromSearch = controller.shouldLockIfNeeded && SecureActivityDelegate.shouldBeLocked()
         if (!::manga.isInitialized) runBlocking {
             refreshMangaFromDb()  // NOTE: Important that this is called first so this.manga is populated
-            setCurrentExcludedScanlators(getExcludedScanlators.await(mangaId))
         }
-        syncData()
 
         presenterScope.launchUI {
             downloadManager.statusFlow()
