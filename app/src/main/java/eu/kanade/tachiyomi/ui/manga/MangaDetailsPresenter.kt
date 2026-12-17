@@ -474,7 +474,7 @@ class MangaDetailsPresenter(
         if (!fetchDetails && !fetchChapters) return
         withIOContext {
             val existingChapters = if (fetchChapters) {
-                getChapter.awaitAll(mangaId, false)
+                getChapter.awaitAll(mangaId, false).sortedBy { it.source_order }
             } else {
                 emptyList()
             }
