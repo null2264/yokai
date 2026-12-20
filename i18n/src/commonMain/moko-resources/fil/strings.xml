@@ -1056,4 +1056,6 @@
     <string name="pref_mark_as_read_duplicate_read_chapter">Markahan ang duplikadong nabasang kabanata bilang nabasa na</string>
     <string name="custom_filter">Mga Filter</string>
     <string name="action_webview_close_tab">Isara ang tab</string>
+    <string name="random">Walang tiyak na ayos</string>
+    <string name="doki">Doki</string>
 </resources>
