@@ -20,6 +20,8 @@ class GridLayoutManagerAccurateOffset(context: Context?, spanCount: Int) : GridL
         height
     }
 
+    override fun supportsPredictiveItemAnimations(): Boolean = false
+
     override fun onAttachedToWindow(view: RecyclerView?) {
         super.onAttachedToWindow(view)
         rView = view
