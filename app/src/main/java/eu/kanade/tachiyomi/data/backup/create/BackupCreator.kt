@@ -72,8 +72,12 @@ class BackupCreator(
                 throw IllegalStateException("Invalid backup destination")
             }
 
-            val readNotFavorites = if (options.readManga) getManga.awaitReadNotFavorites() else emptyList()
-            val backupManga = backupMangas(getManga.awaitFavorites() + readNotFavorites, options)
+            val backupManga = if (options.libraryEntries) {
+                val readNotFavorites = if (options.readManga) getManga.awaitReadNotFavorites() else emptyList()
+                backupMangas(getManga.awaitFavorites() + readNotFavorites, options)
+            } else {
+                emptyList()
+            }
             val backup = Backup(
                 backupManga = backupManga,
                 backupCategories = backupCategories(options),
